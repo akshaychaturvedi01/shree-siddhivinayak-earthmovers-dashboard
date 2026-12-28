@@ -11,7 +11,10 @@ import equipmentRouter from './equipment.js';
 import projectsRouter from './projects.js';
 
 const app = express();
-if (process.env.NETLIFY === 'true' || process.env.NETLIFY_FUNCTIONS_CONTEXT) app.set('trust proxy', 1);
+// Render and Netlify terminate HTTPS at their managed proxy.
+if (process.env.RENDER === 'true' || process.env.NETLIFY === 'true' || process.env.NETLIFY_FUNCTIONS_CONTEXT) {
+  app.set('trust proxy', 1);
+}
 
 if (process.env.TRUST_PROXY_HOPS) {
   const hops = Number(process.env.TRUST_PROXY_HOPS);

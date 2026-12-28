@@ -23,7 +23,6 @@ const pageFromHash = () => {
   const page = window.location.hash.replace(/^#\/?/, '');
   return pages.has(page) ? page : 'home';
 };
-const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 
 function BookingHistory({ mixerId }) {
   const [open, setOpen] = useState(false);
@@ -85,7 +84,7 @@ function BookingHistory({ mixerId }) {
 }
 
 function App(){
- const [page,setPage]=useState(pageFromHash),[mobile,setMobile]=useState(false),[equipment,setEquipment]=useState(equipmentSeed),[projects,setProjects]=useState(projectsSeed),[enquiries,setEnquiries]=useState(()=>read('sse_enquiries',[])),[mixers,setMixers]=useState(()=>read('sse_mixers',mixerFleetSeed)),[logged,setLogged]=useState(false),[loginError,setLoginError]=useState(''),[filter,setFilter]=useState('All');
+ const [page,setPage]=useState(pageFromHash),[mobile,setMobile]=useState(false),[equipment,setEquipment]=useState(equipmentSeed),[projects,setProjects]=useState(projectsSeed),[enquiries,setEnquiries]=useState([]),[mixers,setMixers]=useState([]),[logged,setLogged]=useState(false),[loginError,setLoginError]=useState(''),[filter,setFilter]=useState('All');
  const [form,setForm]=useState({name:'',phone:'',equipment:'',location:'',message:''});
  const [newItem,setNewItem]=useState({name:'',category:'',desc:'',image:'',tag:''});
  const [projectItem,setProjectItem]=useState({title:'',place:'',desc:'',image:''});
@@ -112,7 +111,6 @@ function App(){
      }).catch(() => {});
    return () => { active = false; };
  }, []);
- const save=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 const submitEnquiry = async (e) => {
   e.preventDefault();
 
@@ -225,6 +223,7 @@ const logout = async () => {
 
     setLogged(false);
     setEnquiries([]);
+    setMixers([]);
     go('home');
   } catch {
     alert('Unable to sign out. Please try again.');
@@ -372,7 +371,6 @@ const deleteProject = async id => {
   }
 };
 
- const remove=(key,id,setter,current)=>{const next=current.filter(x=>x.id!==id);setter(next);save(key,next);};
 
  const updateMixer = (id, patch) => {
    setMixers(items => items.map(m =>
@@ -445,7 +443,7 @@ const deleteProject = async id => {
      <option key={status}>{status}</option>
    )}
  </select>
-</td><td>{x.location} {[x.projectType,x.startDate,x.duration,x.quantity&&'Qty: '+x.quantity,x.message].filter(Boolean).join(' · ')}</td></tr>)}</tbody></table></div>}</div><div className="notice-box"><ShieldCheck/><p><b>Important:</b> This is a frontend prototype. Data is saved only in the current browser using local storage. For real owner-only access, shared customer enquiries, accounts, invoices and secure records, a backend and database must be added.</p></div></section>;
+</td><td>{x.location} {[x.projectType,x.startDate,x.duration,x.quantity&&'Qty: '+x.quantity,x.message].filter(Boolean).join(' · ')}</td></tr>)}</tbody></table></div>}</div><div className="notice-box"><ShieldCheck/><p><b>Important:</b> Customer enquiries and fleet records are available to signed-in owners through the backend.</p></div></section>;
 
  const updateEnquiryStatus = async (id, status) => {
    try {
@@ -521,6 +519,7 @@ const deleteProject = async id => {
       if (response.status === 401) {
         setLogged(false);
         setEnquiries([]);
+        setMixers([]);
         window.location.hash = '/owner';
         setPage('owner');
         return;

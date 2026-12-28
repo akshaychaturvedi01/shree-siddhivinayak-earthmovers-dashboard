@@ -11,3 +11,13 @@ dist/
 *.dump
 *.backup
 *.sql.gz
+
+# Database exports and private credentials
+*.sql
+!server/schema.sql
+*.sql.bz2
+*.sql.zip
+*.sqlite
+*.sqlite3
+*.pem
+*.key
